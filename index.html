@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control IoT</title>
+
+    <!-- Links de CSS (Bootstrap, Google Fonts, Font Awesome) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
+<link rel="icon"  href="xbox.png">
+    <!-- Tu CSS -->
+    <link href="style.css" rel="stylesheet">
+    
+    <style>
+        /* Estilos para el sidebar de demos */
+        .sidebar-demos {
+            height: calc(100vh - 70px); /* Altura completa menos el navbar */
+            overflow-y: auto;
+            position: sticky;
+            top: 70px; /* Para que se quede fijo al hacer scroll */
+            border-left: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+        }
+        
+        .sidebar-content {
+            padding: 20px;
+        }
+        
+        .demo-scroll-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 10px;
+            background-color: white;
+        }
+        
+        /* Personalización del scroll */
+        .demo-scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .demo-scroll-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .demo-scroll-container::-webkit-scrollbar-thumb {
+            background: #aaa;
+            border-radius: 4px;
+        }
+        
+        .demo-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+        
+        /* Estilo para los elementos de la lista de demos */
+        #lista-demos .list-group-item {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            margin-bottom: 5px;
+            padding: 10px 15px;
+        }
+        
+        #lista-demos .list-group-item:hover {
+            background-color: #e9ecef;
+            border-left-color: #0dcaf0;
+        }
+        
+        #lista-demos .list-group-item.active {
+            background-color: #0dcaf0;
+            border-color: #0dcaf0;
+            color: white;
+        }
+        
+        .demo-item-text {
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+        
+        /* Ajustes responsive */
+        @media (max-width: 768px) {
+            .sidebar-demos {
+                height: auto;
+                position: static;
+                border-left: none;
+                border-top: 1px solid #dee2e6;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fa-solid fa-gamepad me-2"></i> Panel de Control (Dispositivo 1)
+            </span>
+            <a href="monitoreo.html" class="btn btn-outline-light">
+                <i class="fa-solid fa-chart-line me-2"></i> Ir a Monitoreo
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            
+            <!-- Columna principal con controles (ocupa más espacio) -->
+            <div class="col-lg-9 col-md-8">
+                <div class="container mt-4">
+                    <div class="row">
+                        
+                        <!-- Columna de Control (Movimiento y Demo) -->
+                        <div class="col-md-7">
+                            <div class="card mb-3">
+                                <div class="card-header">Movimiento Manual</div>
+                                <div class="card-body text-center" id="control-movimiento">
+
+                                    <!-- Control de velocidad -->
+                                    <div class="mb-3">
+                                        <label for="speedRange" class="form-label">Velocidad: <span
+                                                id="speedValue">200</span></label>
+                                        <input type="range" class="form-range" min="0" max="255" id="speedRange" value="200">
+                                        <small class="text-muted">Ajusta la velocidad máxima usada por el dispositivo (0 -
+                                            255).</small>
+                                    </div>
+
+                                    <!-- NUEVO: Cuadrícula de Control 3x3 -->
+                                    <div class="row g-2 justify-content-center mb-2">
+                                        <!-- Fila Superior (Vueltas Suaves) -->
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="5">
+                                                <i class="fa-solid fa-arrow-up-left"></i><br>Vuelta Izq.
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-success w-100 h-100 p-3 btn-op" data-operacion-id="1">
+                                                <i class="fa-solid fa-arrow-up"></i><br>Adelante
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="4">
+                                                <i class="fa-solid fa-arrow-up-right"></i><br>Vuelta Der.
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 justify-content-center mb-2">
+                                        <!-- Fila Media (Giros 90) -->
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="9">
+                                                <i class="fa-solid fa-rotate-left"></i><br>Giro 90° Izq.
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-danger w-100 h-100 p-3 btn-op" data-operacion-id="3">
+                                                <i class="fa-solid fa-stop"></i><br>Detener
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="8">
+                                                <i class="fa-solid fa-rotate-right"></i><br>Giro 90° Der.
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 justify-content-center">
+                                        <!-- Fila Inferior (Giros 360 y Atrás + Back-turns añadidos en builder) -->
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="11">
+                                                <i class="fa-solid fa-arrows-spin"></i><br>360° Izq.
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-warning w-100 h-100 p-3 btn-op" data-operacion-id="2">
+                                                <i class="fa-solid fa-arrow-down"></i><br>Atrás
+                                            </button>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-secondary w-100 h-100 p-3 btn-op" data-operacion-id="10">
+                                                <i class="fa-solid fa-arrows-spin"></i><br>360° Der.
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- FILA EXTRA: Atrás Izq / Atrás Der (botones grandes para control manual) -->
+                                    <div class="row g-2 justify-content-center mt-3">
+                                      <div class="col-6">
+                                        <button class="btn btn-outline-secondary w-100 p-3 btn-op" data-operacion-id="7">
+                                          <i class="fa-solid fa-arrow-down-left"></i><br>Atrás Izq (7)
+                                        </button>
+                                      </div>
+                                      <div class="col-6">
+                                        <button class="btn btn-outline-secondary w-100 p-3 btn-op" data-operacion-id="6">
+                                          <i class="fa-solid fa-arrow-down-right"></i><br>Atrás Der (6)
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+
+                            <!-- Tarjeta de Reportar Obstáculo -->
+                            <div class="card">
+                                <div class="card-header">Reportar Obstáculo (Manual)</div>
+                                <div class="card-body" id="control-obstaculo">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-danger" id="btn-report-front" data-obstaculo-id="1">
+                                            <i class="fa-solid fa-ban me-2"></i> Obstáculo al Frente
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna de Constructor de Demos -->
+                        <div class="col-md-5">
+                            <div class="card">
+                                <div class="card-header">Constructor de Secuencias (Demo Manual)</div>
+                                <div class="card-body">
+                                    <p>Añade operaciones a la secuencia y guárdala.</p>
+                                    <!-- Constructor de Demo (Botones pequeños) -->
+                                    <div class="mb-3 d-flex flex-wrap gap-2" id="demo-builder-botones">
+                                        <button class="btn btn-outline-success btn-sm btn-add-demo" data-operacion-id="1">
+                                          <i class="fa-solid fa-plus me-1"></i> Adelante
+                                        </button>
+                                        <button class="btn btn-outline-warning btn-sm btn-add-demo" data-operacion-id="2">
+                                          <i class="fa-solid fa-plus me-1"></i> Atrás
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm btn-add-demo" data-operacion-id="3">
+                                          <i class="fa-solid fa-plus me-1"></i> Detener
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="5">
+                                          <i class="fa-solid fa-plus me-1"></i> Vuelta Izq.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="4">
+                                          <i class="fa-solid fa-plus me-1"></i> Vuelta Der.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="9">
+                                          <i class="fa-solid fa-plus me-1"></i> Giro 90° Izq.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="8">
+                                          <i class="fa-solid fa-plus me-1"></i> Giro 90° Der.
+                                        </button>
+                                        <!-- Nuevos para demo builder -->
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="6">
+                                          <i class="fa-solid fa-plus me-1"></i> Atrás Der.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="7">
+                                          <i class="fa-solid fa-plus me-1"></i> Atrás Izq.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="10">
+                                          <i class="fa-solid fa-plus me-1"></i> 360° Der.
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm btn-add-demo" data-operacion-id="11">
+                                          <i class="fa-solid fa-plus me-1"></i> 360° Izq.
+                                        </button>
+                                    </div>
+
+                                    <h5>Secuencia Actual:</h5>
+                                    <ul class="list-group list-group-flush mb-3" id="lista-secuencia">
+                                    </ul>
+
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-success" id="btn-guardar-demo">
+                                            <i class="fa-solid fa-save me-2"></i> Guardar Secuencia
+                                        </button>
+                                        <button class="btn btn-light" id="btn-limpiar-demo">
+                                            <i class="fa-solid fa-trash me-2"></i> Limpiar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SIDEBAR para Demos (ocupa menos espacio) -->
+            <div class="col-lg-3 col-md-4 sidebar-demos">
+                <div class="sidebar-content">
+                    <h4 class="mb-4">
+                        <i class="fa-solid fa-robot me-2"></i> Demos Guardadas
+                        <small class="d-block text-muted fs-6 mt-1">(Almacenamiento local)</small>
+                    </h4>
+                    
+                    <!-- Lista de Demos en caja con scroll -->
+                    <div class="mb-4">
+                        <h6 class="mb-2">
+                            <i class="fa-solid fa-list-check me-1"></i> Tus Demos:
+                            <span id="demo-count" class="badge bg-secondary ms-1">0</span>
+                        </h6>
+                        <div class="demo-scroll-container mb-3">
+                            <div class="list-group" id="lista-demos">
+                                <!-- Las demos aparecerán aquí -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controles de Demo Seleccionada -->
+                    <div id="demo-controls" style="display: none;" class="mb-4">
+                        <h6>Demo Seleccionada:</h6>
+                        <div class="card border-primary">
+                            <div class="card-body p-3">
+                                <h6 class="card-title" id="demo-nombre"></h6>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="fa-solid fa-stairs me-1"></i> 
+                                        <span id="demo-pasos"></span> pasos
+                                        <br>
+                                        <i class="fa-solid fa-calendar me-1"></i>
+                                        <span id="demo-fecha"></span>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group-vertical w-100 mt-3">
+                            <button class="btn btn-success" id="btn-ejecutar-demo">
+                                <i class="fa-solid fa-play me-1"></i> Ejecutar Demo
+                            </button>
+                            <button class="btn btn-warning" id="btn-detener-demo">
+                                <i class="fa-solid fa-stop me-1"></i> Detener Ejecución
+                            </button>
+                            <button class="btn btn-danger" id="btn-eliminar-demo">
+                                <i class="fa-solid fa-trash me-1"></i> Eliminar Demo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Barra de Progreso -->
+                    <div class="mt-3" id="ejecucion-info" style="display: none;">
+                        <div class="progress" style="height: 20px;">
+                            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-center d-block mt-1" id="ejecucion-texto">
+                            Ejecutando paso 0/0
+                        </small>
+                    </div>
+                    
+                    <!-- Mensaje cuando no hay demos -->
+                    <div class="alert alert-info mt-3" id="sin-demos">
+                        <i class="fa-solid fa-info-circle me-2"></i>
+                        No hay demos guardadas. Crea una secuencia en el constructor y guárdala.
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Toast (sin cambios) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <strong class="me-auto">Panel de Control</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+                Comando enviado con éxito.
+            </div>
+        </div>
+    </div>
+
+    <!-- JS (sin cambios) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="movimientos.js"></script>
+</body>
+
+</html>
